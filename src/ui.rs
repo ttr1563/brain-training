@@ -1,4 +1,4 @@
-use super::{Result, interactive};
+use super::{Result, effects::Effects, interactive};
 use crossterm::{
     event::{self, Event, KeyCode as Key, KeyEventKind, KeyModifiers},
     execute,
@@ -21,8 +21,7 @@ type Screen = Terminal<CrosstermBackend<io::Stdout>>;
 pub struct Ui {
     screen: Option<Screen>,
     pub title: String,
-    pub deadline: Option<Instant>,
-    pub mark: Option<bool>,
+    pub effects: Option<Effects>,
 }
 impl Drop for Ui {
     fn drop(&mut self) {
@@ -60,8 +59,7 @@ impl Ui {
         let mut ui = Self {
             screen: None,
             title: String::new(),
-            deadline: None,
-            mark: None,
+            effects: None,
         };
         if interactive() {
             ui.screen = Some(Terminal::new(CrosstermBackend::new(io::stdout()))?);
@@ -72,20 +70,16 @@ impl Ui {
         Ok(ui)
     }
     pub fn expired(&self) -> bool {
-        self.deadline.is_some_and(|d| Instant::now() >= d)
+        self.effects
+            .as_ref()
+            .and_then(Effects::deadline)
+            .is_some_and(|d| Instant::now() >= d)
     }
     fn draw(&mut self, body: &str, input: &str, help: &str, scroll: u16) -> Result<()> {
         let Some(term) = &mut self.screen else {
             return Ok(());
         };
-        let mut title = self.title.clone();
-        if let Some(d) = self.deadline {
-            let s = d
-                .saturating_duration_since(Instant::now())
-                .as_secs_f64()
-                .ceil() as u64;
-            title = format!("{:02}:{:02}    {title}", s / 60, s % 60);
-        }
+        let title = self.title.as_str();
         term.draw(|f| {
             let area = f.area();
             let w = area.width.min(74);
@@ -94,6 +88,10 @@ impl Ui {
             let row = |y, height| Rect::new(x, (area.height - h) / 2 + y, w, height);
             if h < 6 || w < 20 {
                 f.render_widget(Paragraph::new("端末を広げてください"), area);
+                return;
+            }
+            if let Some(fx) = &self.effects {
+                fx.render(f, row(0, h), title, body, input);
                 return;
             }
             f.render_widget(Paragraph::new(title.cyan().bold()).centered(), row(1, 1));
@@ -107,13 +105,8 @@ impl Ui {
                     .scroll((scroll, 0)),
                 row(top, h - 3 - top),
             );
-            let icon = match self.mark {
-                Some(true) => "○  ".green(),
-                Some(false) => "×  ".red(),
-                None => "".white(),
-            };
             f.render_widget(
-                Paragraph::new(Line::from(vec![icon, input.yellow().bold()])).centered(),
+                Paragraph::new(input.yellow().bold()).centered(),
                 row(
                     if body.lines().count() == 1 && !input.is_empty() {
                         (top + 3).min(h - 3)
@@ -244,7 +237,7 @@ impl Ui {
         }
         let mut scroll = 0;
         loop {
-            self.draw(body, "", "↑ ↓  スクロール    Enter  閉じる", scroll)?;
+            self.draw(body, "", "↑↓ 移動  Enter 閉じる", scroll)?;
             match key(Duration::from_secs(60))? {
                 Some(Key::Enter) => return Ok(()),
                 Some(Key::Esc | Key::Char('q')) => return Err(quit()),
@@ -291,13 +284,25 @@ impl Ui {
                 "Enter  決定    Esc  終了"
             };
             self.draw(body, &format!("{tail}▏"), hint, scroll)?;
-            let wait = self.deadline.map_or(Duration::from_secs(60), |d| {
-                d.saturating_duration_since(Instant::now())
-                    .min(Duration::from_millis(100))
-            });
+            let mut wait = self.effects.as_ref().and_then(Effects::deadline).map_or(
+                Duration::from_secs(60),
+                |d| {
+                    d.saturating_duration_since(Instant::now())
+                        .min(Duration::from_millis(100))
+                },
+            );
+            if self.effects.as_ref().is_some_and(Effects::animating) {
+                wait = wait.min(Duration::from_millis(42));
+            }
             let k = key(wait)?;
             if self.expired() {
                 return Ok(None);
+            }
+            if matches!(k, Some(Key::Char('m' | 'M')))
+                && let Some(fx) = &mut self.effects
+            {
+                fx.toggle();
+                continue;
             }
             match k {
                 Some(Key::Esc) => return Err(quit()),
