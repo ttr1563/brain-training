@@ -1,8 +1,9 @@
 mod calc;
+mod effects;
 mod games;
 mod ui;
 use rusqlite::{Connection, params};
-use std::time::Duration;
+
 use std::{
     env,
     io::{self, IsTerminal, Write},
@@ -136,8 +137,7 @@ struct Score {
 }
 impl Score {
     fn show(&self, ui: &mut Ui, title: &str) -> Result<()> {
-        ui.deadline = None;
-        ui.mark = None;
+        ui.effects = None;
         ui.title = title.into();
         let body = if self.done == 0 {
             "回答なし".into()
@@ -194,7 +194,9 @@ fn play(
     if let Some(sc) = score.as_mut() {
         sc.done += 1;
         sc.right += usize::from(ok);
-        ui.mark = Some(ok);
+        if let Some(fx) = &mut ui.effects {
+            fx.answer(ok)
+        }
     } else {
         let label = if i >= 8 {
             "記録しました"
@@ -211,7 +213,7 @@ fn marathon(db: &Connection, ui: &mut Ui, seconds: Option<u64>) -> Result<()> {
     if !interactive() {
         return Err("連続計算には対話端末が必要です".into());
     }
-    ui.deadline = seconds.map(|s| Instant::now() + Duration::from_secs(s));
+    ui.effects.get_or_insert_default().start(seconds);
     let mut score = Score::default();
     while !ui.expired() {
         let progress = format!("{} 問目", score.done + 1);
