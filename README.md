@@ -4,6 +4,22 @@
 
 [ブラウザで3問遊ぶ](https://ttr1563.github.io/brain-training/) ・ [インストール方法](https://ttr1563.github.io/brain-training/#install)
 
+## ダウンロード
+
+[紹介ページ](https://ttr1563.github.io/brain-training/#install)でOSとCPUを選ぶと、ビルド済み版のダウンロードと、ハッシュを検証してインストールするコマンドを利用できます。Rustは不要です。
+
+[GitHub Releases](https://github.com/ttr1563/brain-training/releases)から直接取得する場合は、同じリリースの `SHA256SUMS` と照合し、展開したフォルダーで次のコマンドを実行してください。
+
+| PC | ファイル | 起動 |
+| --- | --- | --- |
+| Mac（Apple Silicon） | `noutore-macos-arm64.tar.gz` | `./noutore` |
+| Mac（Intel） | `noutore-macos-x64.tar.gz` | `./noutore` |
+| Windows x64 | `noutore-windows-x64.zip` | `.\noutore.exe` |
+| Linux x64 | `noutore-linux-x64.tar.gz` | `./noutore` |
+| Linux ARM64 | `noutore-linux-arm64.tar.gz` | `./noutore` |
+
+LinuxはUbuntu 22.04相当のglibc環境向けです。macOSの公証やWindowsのコード署名は行っていません。OSの保護で起動できない場合はソースからのビルドも選べます。
+
 ## 使い方
 
 ```console
@@ -44,7 +60,7 @@ quick は計算・仲間外れ・数列の３問、daily は日付に応じた�
 
 旧コマンド `brain` と同じ保存先を使うため、成績と計算の出題履歴をそのまま引き継げます。
 
-Linux の利用者ごとに `~/.local/share/brain/brain.db` へ式・実施日・分野・成否・難易度・所要時間を保存します。自由回答の内容は保存しません。日付はホストの現地時刻に従います。履歴を移す場合は全ての noutore を終了してからこのファイルをコピーしてください。履歴を失うと以前の式も再び出題されます。
+Linux・macOSでは `~/.local/share/brain/brain.db`、Windowsでは `%LOCALAPPDATA%\noutore\brain.db` へ式・実施日・分野・成否・難易度・所要時間を保存します。自由回答の内容は保存しません。日付はホストの現地時刻に従います。履歴を移す場合は全ての noutore を終了してからこのファイルをコピーしてください。履歴を失うと以前の式も再び出題されます。
 
 ## ビルドとインストール
 

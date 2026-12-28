@@ -23,7 +23,7 @@
 <canvas id="space" aria-hidden="true"></canvas>
 <div class="wrap hero">
 <div id="intro">
-<div class="label"><i></i> BRAIN TRAINING CLI <span>/</span> v0.3.0</div>
+<div class="label"><i></i> BRAIN TRAINING CLI <span>/</span> PC EDITION</div>
 <h1><img src="word.svg" alt="noutore"></h1>
 <h2>ターミナルで、脳トレ。</h2>
 <p>計算、記憶、ひらめき。11種類の練習を<br>いつものターミナルから、すきま時間に。</p>
@@ -66,13 +66,29 @@
 <section id="install"><div class="wrap block">
 <div class="label">02 <span>/</span> INSTALL</div>
 <h2>ターミナルで始めよう。</h2>
-<p>Linux で <a href="https://rustup.rs/">Rust 1.91 以上（Cargo）↗</a> と Git、C コンパイラを用意してください。<br>インストール後はオフラインで遊べます。</p>
-<h3>1. インストール</h3>
+<p>まずはPCの種類を選んでください。ビルド済み版は Rust 不要で、オフラインでも遊べます。</p>
+<div id="packages" hidden>
+<label for="platform">OS / CPU</label>
+<select id="platform">
+<option value="macos-arm64">Mac · Apple Silicon（Mシリーズ）</option>
+<option value="macos-x64">Mac · Intel</option>
+<option value="windows-x64">Windows · x64</option>
+<option value="linux-x64">Linux · x64</option>
+<option value="linux-arm64">Linux · ARM64</option>
+</select>
+<a class="primary" id="download">ダウンロード ↓</a>
+<p class="note" id="platformHelp"></p>
+<h3>コマンドでインストールして起動</h3>
+<div class="copy"><code id="installCommand"></code><button>コピー</button></div>
+<p class="note" id="launch"></p>
+</div>
+<p><a href="https://github.com/ttr1563/brain-training/releases">全バージョンと SHA256SUMS ↗</a>　署名・公証は行っていません。</p>
+<details><summary>ソースからビルドする</summary>
+<p>Linux で <a href="https://rustup.rs/">Rust 1.91 以上（Cargo）↗</a> と Git、C コンパイラを用意してください。</p>
 <div class="copy"><code>cargo install --locked --git https://github.com/ttr1563/brain-training --tag v0.3.0 noutore</code><button>コピー</button></div>
-<h3>2. メニューを開く</h3>
-<div class="copy"><code>noutore</code><button>コピー</button></div>
-<p class="note">起動できない場合は、Cargo の標準インストール先 <code>~/.cargo/bin</code> を PATH に追加してください。<br>旧版の <code>brain</code> と同じ保存先を使うので、これまでの成績も引き継げます。</p>
+<p class="note">Cargo のインストール先を PATH に追加し、<code>noutore</code> を実行してください。</p>
 <a class="secondary" href="https://github.com/ttr1563/brain-training/archive/refs/tags/v0.3.0.zip">↓　ソースコードをダウンロード（ZIP）</a>
+</details>
 </div></section>
 
 <section class="wrap block" id="commands">

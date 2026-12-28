@@ -142,7 +142,7 @@ for(const tab of tabs) tab.onclick=()=>{
 let dismiss;
 for(const button of document.querySelectorAll('.copy button,.list button')){
   const code=(button.closest('.copy') || button).querySelector('code');
-  button.setAttribute('aria-label',code.textContent+' をコピー');
+  button.setAttribute('aria-label',code.id==='installCommand'?'インストールコマンドをコピー':code.textContent+' をコピー');
   button.onclick=async()=>{
     try{
       await navigator.clipboard.writeText(code.textContent);
@@ -159,3 +159,48 @@ for(const button of document.querySelectorAll('.copy button,.list button')){
     dismiss=setTimeout(()=>el('notice').textContent='',2200);
   };
 }
+
+// Only offer assets that are already public. Keep the releases link for offline/API errors.
+async function downloads(){
+  const repo='ttr1563/brain-training';
+  const response=await fetch('https://api.github.com/repos/'+repo+'/releases/latest');
+  if(!response.ok) return;
+  const release=await response.json();
+  if(!/^v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
+  const select=el('platform');
+  const assets=new Map(release.assets.map(asset=>[asset.name,asset.digest]));
+  const file=id=>'noutore-'+id+(id==='windows-x64'?'.zip':'.tar.gz');
+  for(const option of select.options){
+    option.disabled=!/^sha256:[a-f0-9]{64}$/.test(assets.get(file(option.value)));
+  }
+  const ua=navigator.userAgent;
+  const os=/Windows/.test(ua)?'windows':/Macintosh/.test(ua)?'macos':/Linux/.test(ua)?'linux':'';
+  const available=Array.from(select.options).filter(option=>!option.disabled);
+  if(!available.length) return;
+  const cpu=/aarch64|arm64/i.test(ua)?'arm64':'x64';
+  select.value=(available.find(o=>o.value===os+'-'+cpu && os!=='macos') ||
+    available.find(o=>o.value.startsWith(os)) || available[0]).value;
+  function update(){
+    const id=select.value, name=file(id);
+    const url='https://github.com/'+repo+'/releases/download/'+release.tag_name+'/'+name;
+    const hash=assets.get(name).slice(7);
+    const win=id==='windows-x64', mac=id.startsWith('macos');
+    el('download').href=url;
+    el('download').textContent='↓ '+release.tag_name+' をダウンロード';
+    el('platformHelp').textContent=win?
+      'ZIPを展開し、フォルダー内で PowerShell を開いて .\\noutore.exe を実行します。':
+      (mac?'「このMacについて」でチップを確認してください。':'glibc 2.35 以降が目安です。uname -m で x86_64 は x64、aarch64 は ARM64 を選んでください。')+
+      ' 展開先のターミナルで ./noutore を実行します。';
+    const verify=mac?'shasum -a 256':'sha256sum';
+    el('installCommand').textContent=win?
+      `& { $ErrorActionPreference='Stop'; $z=Join-Path $env:TEMP "$(New-Guid).zip"; $d=Join-Path $env:LOCALAPPDATA 'noutore\\bin'; try { Invoke-WebRequest -UseBasicParsing '${url}' -OutFile $z; if ((Get-FileHash $z).Hash -ne '${hash}') { throw 'SHA256 mismatch' }; Expand-Archive -LiteralPath $z -DestinationPath $d -Force } finally { Remove-Item -LiteralPath $z -ErrorAction SilentlyContinue }; & "$d\\noutore.exe" }`:
+      `(set -e; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; curl -fsSL '${url}' -o "$d/app"; echo "${hash}  $d/app" | ${verify} -c -; tar -xzf "$d/app" -C "$d"; mkdir -p "$HOME/.local/bin"; install -m 755 "$d/noutore" "$HOME/.local/bin/noutore") && "$HOME/.local/bin/noutore"`;
+    el('launch').textContent=win?
+      'PowerShell 用です。次回は & "$env:LOCALAPPDATA\\noutore\\bin\\noutore.exe" で起動できます。':
+      '次回は ~/.local/bin/noutore で起動できます。コマンド一覧のように使うには ~/.local/bin を PATH に追加してください。';
+  }
+  select.onchange=update;
+  update();
+  el('packages').hidden=false;
+}
+downloads().catch(()=>{ el('packages').hidden=true; });
