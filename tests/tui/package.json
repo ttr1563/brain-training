@@ -1,0 +1,8 @@
+{
+  "name": "noutore-tui-tests",
+  "private": true,
+  "dependencies": {
+    "@xterm/headless": "6.0.0",
+    "node-pty": "1.1.0"
+  }
+}
