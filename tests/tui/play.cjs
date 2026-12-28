@@ -88,4 +88,9 @@ async function test() {
   console.log('PASS persisted score after restart');
 }
 
-test().finally(() => rmSync(home, { recursive: true, force: true, maxRetries: 3 }));
+test()
+  .finally(() => rmSync(home, { recursive: true, force: true, maxRetries: 3 }))
+  .then(() => {
+    // ConPTY workers can keep Node alive after all child processes have exited.
+    if (process.platform === 'win32') process.exit(0);
+  });
