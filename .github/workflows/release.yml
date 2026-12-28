@@ -44,10 +44,10 @@ jobs:
           else
             grep -F "  $archive" SHA256SUMS | sha256sum -c -
           fi
-          mkdir unpack
           if [[ "$RUNNER_OS" == Windows ]]; then
-            unzip -q "$archive" -d unpack
+            pwsh -NoProfile -Command 'Expand-Archive -LiteralPath "$env:PACKAGE.zip" -DestinationPath unpack -ErrorAction Stop'
           else
+            mkdir unpack
             tar -xzf "$archive" -C unpack
           fi
       - name: Check target and run tests
