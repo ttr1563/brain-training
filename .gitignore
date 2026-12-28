@@ -3,3 +3,5 @@
 /noutore
 *.db
 *.db-*
+
+/tests/tui/node_modules/
