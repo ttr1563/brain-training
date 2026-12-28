@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 352" font-family="monospace" text-anchor="middle" font-size="18" fill="#faf6ff">
+<title>四則演算。残り1秒、54 ÷ 9</title>
+<text x="320" y="31" fill="#6ee6ed">四則演算　 1 問目</text>
+<g fill="#ff779a">
+<defs><path id="zero" fill-rule="evenodd" d="M0 0h54v80H0zM18 16v48h18V16z"/></defs>
+<use href="#zero" x="167" y="52"/><use href="#zero" x="230" y="52"/>
+<path d="M311 68h18v16h-18zM311 100h18v16h-18z"/>
+<use href="#zero" x="356" y="52"/><path d="M437 52h18v64h18v16h-54v-16h18V84h-18V68h18z"/>
+<path stroke="#49465a" stroke-width="2" d="M140 150h360"/><path stroke="#ff779a" stroke-width="4" d="M140 150h63"/>
+</g>
+<text x="320" y="207" font-size="23" font-weight="bold">54 ÷ 9 = ?</text>
+<path stroke="#ffdc6e" stroke-width="3" d="M320 226v20"/>
+<text x="320" y="333" fill="#aaa6bb" font-size="16">Enter 決定　 M 演出オフ　 Esc 終了</text></svg>
