@@ -194,7 +194,7 @@ async function downloads(){
     const verify=mac?'shasum -a 256':'sha256sum';
     el('installCommand').textContent=win?
       `& { $ErrorActionPreference='Stop'; $z=Join-Path $env:TEMP "$(New-Guid).zip"; $d=Join-Path $env:LOCALAPPDATA 'noutore\\bin'; try { Invoke-WebRequest -UseBasicParsing '${url}' -OutFile $z; if ((Get-FileHash $z).Hash -ne '${hash}') { throw 'SHA256 mismatch' }; Expand-Archive -LiteralPath $z -DestinationPath $d -Force } finally { Remove-Item -LiteralPath $z -ErrorAction SilentlyContinue }; & "$d\\noutore.exe" }`:
-      `(set -e; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; curl -fsSL '${url}' -o "$d/app"; echo "${hash}  $d/app" | ${verify} -c -; tar -xzf "$d/app" -C "$d"; mkdir -p "$HOME/.local/bin"; install -m 755 "$d/noutore" "$HOME/.local/bin/noutore") && "$HOME/.local/bin/noutore"`;
+      `(d=$(mktemp -d) && trap 'rm -rf "$d"' EXIT && curl -fsSL '${url}' -o "$d/app" && echo "${hash}  $d/app" | ${verify} -c - && tar -xzf "$d/app" -C "$d" && mkdir -p "$HOME/.local/bin" && install -m 755 "$d/noutore" "$HOME/.local/bin/noutore" && "$HOME/.local/bin/noutore")`;
     el('launch').textContent=win?
       'PowerShell 用です。次回は & "$env:LOCALAPPDATA\\noutore\\bin\\noutore.exe" で起動できます。':
       '次回は ~/.local/bin/noutore で起動できます。コマンド一覧のように使うには ~/.local/bin を PATH に追加してください。';
