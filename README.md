@@ -1,27 +1,29 @@
-# brain
+# noutore
 
 日々の作業の合間に、ターミナルで自分の頭を使って考える練習ができます。通信は不要です。
+
+[ブラウザで3問遊ぶ](https://ttr1563.github.io/brain-training/) ・ [インストール方法](https://ttr1563.github.io/brain-training/#install)
 
 ## 使い方
 
 ```console
-brain
-brain quick
-brain daily
-brain calc --time 60
-brain calc --endless
-brain calc 5
-brain deep
-brain weak
-brain stats
-brain --help
+noutore
+noutore quick
+noutore daily
+noutore calc --time 60
+noutore calc --endless
+noutore calc 5
+noutore deep
+noutore weak
+noutore stats
+noutore --help
 ```
 
 対話端末では ↑ ↓ で選び、Enter で開始します。番号や名前でも選べます。回答は Enter で確定します。Esc で終了し、元の端末画面に戻ります。練習中の表示は端末の通常画面に残りません。成績は stats で確認できます。
 
 ## 連続計算
 
-メニューの先頭から60秒、3分、無制限を選べます。brain calc --time 90 のように秒数を 1〜86400 で指定できます。brain calc --endless は無制限です。どちらも対話端末で使えます。
+メニューの先頭から60秒、3分、無制限を選べます。noutore calc --time 90 のように秒数を 1〜86400 で指定できます。noutore calc --endless は無制限です。どちらも対話端末で使えます。
 
 Enter を押すと次の式に切り替わり、正解は GOOD、連続正解は COMBO、誤答は赤い MISS で表示します。演出中も次の答えを入力できます。時間切れ、Esc または q で今回の結果を表示し、Enter で閉じます。未確定の回答は採点しません。Ctrl+C は結果画面を開かずに終了します。
 
@@ -40,7 +42,9 @@ quick は計算・仲間外れ・数列の３問、daily は日付に応じた�
 
 ## データの保存
 
-Linux の利用者ごとに ~/.local/share/brain/brain.db へ式・実施日・分野・成否・難易度・所要時間を保存します。自由回答の内容は保存しません。日付はホストの現地時刻に従います。履歴を移す場合は全ての brain を終了してからこのファイルをコピーしてください。履歴を失うと以前の式も再び出題されます。
+旧コマンド `brain` と同じ保存先を使うため、成績と計算の出題履歴をそのまま引き継げます。
+
+Linux の利用者ごとに `~/.local/share/brain/brain.db` へ式・実施日・分野・成否・難易度・所要時間を保存します。自由回答の内容は保存しません。日付はホストの現地時刻に従います。履歴を移す場合は全ての noutore を終了してからこのファイルをコピーしてください。履歴を失うと以前の式も再び出題されます。
 
 ## ビルドとインストール
 
@@ -49,7 +53,7 @@ Linux で Rust 1.91 以降と C コンパイラを用意し、リポジトリの
 ```console
 cargo test --locked
 cargo install --locked --path .
-brain
+noutore
 ```
 
 Cargo のインストール先を PATH に追加してください。問題はビルド時に組み込まれます。実行ファイルの隣に `questions/prompts.json` を置くと、再ビルドせずに自由回答の問題を差し替えられます。

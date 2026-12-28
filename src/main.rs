@@ -120,7 +120,7 @@ fn stats(db: &Connection, ui: &mut Ui) -> Result<()> {
     ui.page(&out)
 }
 fn menu(ui: &mut Ui) -> Result<String> {
-    ui.title = "B R A I N    /    思考の練習".into();
+    ui.title = "N O U T O R E    /    思考の練習".into();
     let mut options = vec![
         ("60s", "計算  /  60 秒"),
         ("3m", "計算  /  3 分"),
@@ -162,7 +162,7 @@ fn play(
     let i = MODES
         .iter()
         .position(|v| v.0 == m)
-        .ok_or("不明な分野です。brain --help を参照してください。")?;
+        .ok_or("不明な分野です。noutore --help を参照してください。")?;
     let l = level(db, m)?;
     ui.title = format!("{}    {progress}", MODES[i].1);
     let mut feedback = String::new();
@@ -234,8 +234,8 @@ fn run() -> Result<()> {
     let mut cmd = env::args().nth(1).unwrap_or_default();
     if matches!(cmd.as_str(), "--help" | "-h" | "help") {
         let mut out = io::stdout().lock();
-        writeln!(out, "brain [分野名 [問題数]]    q で終了")?;
-        writeln!(out, "brain calc --time 秒数  /  brain calc --endless")?;
+        writeln!(out, "noutore [分野名 [問題数]]    q で終了")?;
+        writeln!(out, "noutore calc --time 秒数  /  noutore calc --endless")?;
         for (m, name) in EXTRA.iter().chain(&MODES) {
             writeln!(out, "{m:<12}{name}")?
         }
@@ -342,7 +342,7 @@ fn main() {
         {
             return;
         }
-        eprintln!("brain: {e}");
+        eprintln!("noutore: {e}");
         std::process::exit(1)
     }
 }

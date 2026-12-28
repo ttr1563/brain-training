@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="noutore はターミナルで遊べる無料の脳トレCLIです。計算、記憶、論理など11種類。まずはブラウザで3問に挑戦。">
+<title>noutore — ターミナルで、脳トレ。</title>
+<link rel="canonical" href="https://ttr1563.github.io/brain-training/">
+<link rel="icon" href="brain.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="arcade.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="メイン">
+<a class="brand" href="#top"><img src="brain.svg" width="38" height="32" alt="">noutore</a>
+<a class="wide" href="#screens">画面サンプル</a><a class="wide" href="#commands">コマンド</a>
+<a class="git" href="https://github.com/ttr1563/brain-training">GitHub ↗</a>
+<a class="navInstall" href="#install">インストール ↓</a>
+</nav></header>
+<main id="top">
+<section class="sky">
+<canvas id="space" aria-hidden="true"></canvas>
+<div class="wrap hero">
+<div id="intro">
+<div class="label"><i></i> BRAIN TRAINING CLI <span>/</span> v0.3.0</div>
+<h1><img src="word.svg" alt="noutore"></h1>
+<h2>ターミナルで、脳トレ。</h2>
+<p>計算、記憶、ひらめき。11種類の練習を<br>いつものターミナルから、すきま時間に。</p>
+<div class="actions"><button class="primary" id="start"><span aria-hidden="true">▶</span>　3問遊んでみる</button><a class="secondary" href="#install">インストール ↓</a></div>
+</div>
+<div id="quiz" hidden>
+<div class="label" id="round"></div>
+<h2 id="prompt" tabindex="-1">正解して、脳を撃退！</h2>
+<div id="formula"></div><div id="choices" class="actions"></div>
+<p id="result" role="status"></p>
+<button id="exit">× 体験を終了</button>
+</div>
+<div class="stage" aria-hidden="true">
+<div id="fleet"></div><div id="ship"></div><div id="beam"></div>
+</div>
+</div>
+<a class="scroll" href="#screens" aria-label="画面サンプルへ">SCROLL<br>▼</a>
+</section>
+
+<section class="wrap block" id="screens">
+<div class="label">01 <span>/</span> PREVIEW</div>
+<h2>CLIの画面サンプル</h2>
+<div class="showcase">
+<div>
+<p>本体では、目の前の1問に集中できます。<br>回答を確定すると、次の問題に切り替わります。</p>
+<div class="tabs" aria-label="表示する画面">
+<button aria-pressed="true" data-view="calc">01　連続計算</button>
+<button aria-pressed="false" data-view="focus">02　仲間外れ探し</button>
+<button aria-pressed="false" data-view="deep">03　思考の深掘り</button>
+</div>
+</div>
+<figure>
+<div class="terminal"><div class="bar"><b></b><b></b><b></b><code id="sampleCmd">noutore calc --time 60</code></div>
+<img id="sample" src="calc.svg" alt="残り時間が大きく表示された連続計算の画面例" width="640" height="352"></div>
+<figcaption id="caption" aria-live="polite">残り時間に合わせて数字が拡大。Mキーで演出を切り替えられます。</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="install"><div class="wrap block">
+<div class="label">02 <span>/</span> INSTALL</div>
+<h2>ターミナルで始めよう。</h2>
+<p>Linux で <a href="https://rustup.rs/">Rust 1.91 以上（Cargo）↗</a> と Git、C コンパイラを用意してください。<br>インストール後はオフラインで遊べます。</p>
+<h3>1. インストール</h3>
+<div class="copy"><code>cargo install --locked --git https://github.com/ttr1563/brain-training --tag v0.3.0 noutore</code><button>コピー</button></div>
+<h3>2. メニューを開く</h3>
+<div class="copy"><code>noutore</code><button>コピー</button></div>
+<p class="note">起動できない場合は、Cargo の標準インストール先 <code>~/.cargo/bin</code> を PATH に追加してください。<br>旧版の <code>brain</code> と同じ保存先を使うので、これまでの成績も引き継げます。</p>
+<a class="secondary" href="https://github.com/ttr1563/brain-training/archive/refs/tags/v0.3.0.zip">↓　ソースコードをダウンロード（ZIP）</a>
+</div></section>
+
+<section class="wrap block" id="commands">
+<div class="label">03 <span>/</span> COMMANDS</div>
+<h2>次は何に挑戦する？</h2>
+<p>コマンドを選んでコピー。Enter で決定、Esc で終了します。</p>
+<div class="list">
+<button><code>noutore quick</code>気軽に3問</button>
+<button><code>noutore daily</code>日替わり5問</button>
+<button><code>noutore calc --time 60</code>60秒の連続計算</button>
+<button><code>noutore calc --endless</code>無制限の連続計算</button>
+<button><code>noutore memory</code>瞬間記憶</button>
+<button><code>noutore reverse</code>逆唱</button>
+<button><code>noutore nback</code>Nバック</button>
+<button><code>noutore focus</code>仲間外れ探し</button>
+<button><code>noutore logic</code>論理問題</button>
+<button><code>noutore pattern</code>数列推理</button>
+<button><code>noutore code</code>コードの実行予測</button>
+<button><code>noutore words</code>連想ゲーム</button>
+<button><code>noutore estimate</code>フェルミ推定</button>
+<button><code>noutore deep</code>思考の深掘り</button>
+<button><code>noutore weak</code>苦手な分野</button>
+<button><code>noutore stats</code>成績の確認</button>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="brain.svg" width="33" alt="">noutore</a><a href="https://github.com/ttr1563/brain-training/issues">お問い合わせ ↗</a><a href="https://github.com/ttr1563/brain-training/blob/main/LICENSE">MIT License</a></div></footer>
+<div role="status" id="notice"></div>
+</body></html>
