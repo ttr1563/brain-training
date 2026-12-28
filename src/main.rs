@@ -4,10 +4,11 @@ mod games;
 mod ui;
 use rusqlite::{Connection, params};
 
+#[cfg(unix)]
+use std::os::unix::fs::DirBuilderExt;
 use std::{
     env,
     io::{self, IsTerminal, Write},
-    os::unix::fs::DirBuilderExt,
     time::Instant,
 };
 use ui::Ui;
@@ -241,12 +242,20 @@ fn run() -> Result<()> {
         }
         return Ok(());
     }
-    let dir = std::path::PathBuf::from(env::var_os("HOME").ok_or("HOME が未設定です")?)
-        .join(".local/share/brain");
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&dir)?;
+    #[cfg(windows)]
+    let (base, folder) = ("LOCALAPPDATA", "noutore");
+    #[cfg(not(windows))]
+    let (base, folder) = ("HOME", ".local/share/brain");
+    let dir = std::path::PathBuf::from(
+        env::var_os(base)
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| format!("{base} が未設定です"))?,
+    )
+    .join(folder);
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    builder.mode(0o700);
+    builder.recursive(true).create(&dir)?;
     let db = Connection::open(dir.join("brain.db"))?;
     init(&db)?;
     let mut ui = Ui::new()?;
