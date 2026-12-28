@@ -1,0 +1,46 @@
+name: Linux installation
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - src/**
+      - questions/**
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/linux.yml
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    if: startsWith(github.head_ref, 'feature/')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: cargo build --locked
+      - name: Test installation, history and replacement
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/history"
+          mkdir -p "$HOME/.local/bin"
+          app="$HOME/.local/bin/noutore"
+          install -m 755 target/debug/noutore "$app"
+          "$app" --help | grep 'calc --time'
+          printf '0\n0\n' | "$app" calc 2
+          test "$(stat -c %a "$HOME/.local/share/brain")" = 700
+          install -m 755 target/debug/noutore "$app"
+          printf '0\n' | "$app" calc
+          "$app" stats | grep '3 問'
+          if "$app" calc --time 0; then exit 1; fi
+          if env -u HOME "$app" stats; then exit 1; fi
+          python3 - <<'PY'
+          import pathlib, sqlite3
+          with sqlite3.connect(pathlib.Path.home()/'.local/share/brain/brain.db') as db:
+              assert db.execute('SELECT count(DISTINCT expr) FROM seen').fetchone() == (3,)
+              assert db.execute('SELECT count(*) FROM results').fetchone() == (3,)
+          PY
